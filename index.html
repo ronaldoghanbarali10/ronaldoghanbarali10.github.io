@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سایت تستی من</title>
+<style>
+  :root { --bg:#f4f5fb; --card:#fff; --text:#1c1e2b; --muted:#666b80; --accent:#5b5bd6; }
+  :root.dark { --bg:#12131a; --card:#1d1f2a; --text:#eceef7; --muted:#9a9fb5; --accent:#8b8bf0; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:Tahoma, system-ui, sans-serif; background:var(--bg); color:var(--text); line-height:1.8; transition:background .3s,color .3s; }
+  main { max-width:720px; margin:auto; padding:24px 16px; }
+  header { text-align:center; padding:32px 0; }
+  h1 { font-size:2rem; color:var(--accent); }
+  p { color:var(--muted); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+  section { background:var(--card); border-radius:18px; padding:20px; text-align:center; box-shadow:0 6px 20px #0001; }
+  h2 { font-size:1.1rem; margin-bottom:8px; }
+  .big { font-size:2.4rem; font-weight:bold; margin:8px 0; }
+  button { font:inherit; border:0; border-radius:12px; padding:8px 20px; margin:4px; background:var(--accent); color:#fff; cursor:pointer; }
+  button:active { transform:scale(.96); }
+  input { font:inherit; width:100%; padding:8px; margin:8px 0; border-radius:12px; border:1px solid var(--muted); background:transparent; color:var(--text); text-align:center; }
+  footer { text-align:center; padding:24px; color:var(--muted); font-size:.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>سلام! 👋</h1>
+    <p>این یه سایت آزمایشیه که با موفقیت بالا اومده.</p>
+    <button id="theme">تغییر تم 🌓</button>
+  </header>
+
+  <div class="grid">
+    <section>
+      <h2>ساعت</h2>
+      <div class="big" id="clock">--:--</div>
+      <p id="date"></p>
+    </section>
+
+    <section>
+      <h2>شمارنده</h2>
+      <div class="big" id="count">۰</div>
+      <button id="plus">+ زیاد</button>
+      <button id="minus">− کم</button>
+      <button id="reset">صفر</button>
+    </section>
+
+    <section>
+      <h2>حدس عدد (۱ تا ۱۰۰)</h2>
+      <form id="game">
+        <input id="guess" type="number" min="1" max="100" required placeholder="عددت رو بنویس">
+        <button>حدس بزن</button>
+      </form>
+      <p id="result" aria-live="polite">یه عدد انتخاب کردم، پیداش کن!</p>
+      <button id="again">بازی جدید</button>
+    </section>
+  </div>
+</main>
+<footer>ساخته‌شده برای تست • میزبانی روی GitHub Pages</footer>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const fa = n => n.toLocaleString('fa-IR');
+
+  const root = document.documentElement;
+  if (matchMedia('(prefers-color-scheme: dark)').matches) root.classList.add('dark');
+  $('theme').onclick = () => root.classList.toggle('dark');
+
+  function tick() {
+    const now = new Date();
+    $('clock').textContent = now.toLocaleTimeString('fa-IR');
+    $('date').textContent = now.toLocaleDateString('fa-IR', { dateStyle: 'full' });
+  }
+  tick(); setInterval(tick, 1000);
+
+  let count = 0;
+  const show = () => $('count').textContent = fa(count);
+  $('plus').onclick = () => { count++; show(); };
+  $('minus').onclick = () => { count--; show(); };
+  $('reset').onclick = () => { count = 0; show(); };
+
+  let secret, tries;
+  function newGame() {
+    secret = Math.floor(Math.random() * 100) + 1;
+    tries = 0;
+    $('guess').value = '';
+    $('result').textContent = 'یه عدد انتخاب کردم، پیداش کن!';
+  }
+  $('game').onsubmit = e => {
+    e.preventDefault();
+    const g = Number($('guess').value);
+    tries++;
+    $('result').textContent =
+      g === secret ? `🎉 درسته! با ${fa(tries)} تلاش` :
+      g < secret ? 'برو بالاتر ⬆️' : 'بیا پایین‌تر ⬇️';
+    $('guess').select();
+  };
+  $('again').onclick = newGame;
+  newGame();
+</script>
+</body>
+</html>
